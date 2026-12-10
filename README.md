@@ -79,7 +79,7 @@ Se configuró una política a nivel de dominio y tres GPO vinculadas a OUs. La p
 | Bloqueo por inactividad | Equipos del dominio | Bloquea la sesión tras 600 segundos (10 minutos) sin actividad |
 | Users-Network-Drives | OU Users | Asigna unidades de red según el grupo de seguridad del usuario; `Comun` para todos |
 
-![Consola de Administración de directivas de grupo](02-gpos.png)
+![Consola de Administración de directivas de grupo](gpos.png)
 
 ### Servidor de archivos y permisos
 
@@ -105,13 +105,12 @@ Desde `CLI-01`, unido al dominio, se comprobó que la red y las políticas funci
 - **Bloqueo de cuenta:** tras 3 contraseñas erróneas, la cuenta queda bloqueada hasta que se desbloquea desde Active Directory.
 - **Unidades de red:** cada usuario recibe `Comun` y la unidad de su grupo.
 
-![Validación desde Windows 10 Pro](04-validacion-cliente.png)
 
 ## Automatización con PowerShell
 
 El script [`Alta-Usuarios.ps1`](Alta-Usuarios.ps1) lee un archivo CSV, crea cada cuenta en la OU de su departamento y la suma al grupo `GG_<departamento>`. Creó 5 usuarios en una sola ejecución.
 
-El CSV de entrada ([`usuarios.csv`](usuarios.csv)) tiene cuatro columnas y datos ficticios:
+El CSV de entrada tiene cuatro columnas y datos ficticios:
 
 ```csv
 Nombre,Apellido,Usuario,Departamento
@@ -133,52 +132,3 @@ Sofia,Molina,smolina,Finance
 
 **Resultado:** las 5 cuentas quedaron en su OU y en su grupo. Una segunda ejecución omitió las 5 sin duplicar nada (`Creados: 0, Omitidos: 5`).
 
-![Ejecución del script de alta masiva](03-powershell-csv.png)
-
-## Problemas encontrados y cómo se resolvieron
-
-Ocho incidentes obligaron a diagnosticar antes de corregir. Cada uno se resolvió identificando la causa real, no el síntoma.
-
-| Síntoma | Causa | Solución |
-| --- | --- | --- |
-| La VM no iniciaba: error `0x800705AA` | El host no tenía 4 GB de RAM libres | Reducir la memoria asignada a 2 GB y cerrar procesos que ocupaban RAM |
-| Windows Server arrancaba solo con consola (SConfig) | Se instaló la edición sin «Experiencia de escritorio» | Reinstalar eligiendo la edición con escritorio |
-| El instalador de Windows 10 no encontraba los términos de licencia | Memoria insuficiente en la VM durante la instalación | Asignar 4 GB solo para instalar y reducir después |
-| La opción «Dominio» aparecía deshabilitada | Windows 10 edición Home no se une a dominios | Reinstalar con edición Pro |
-| `Access is denied` al unir el equipo al dominio | La contraseña contenía `!` y el teclado tenía otra distribución | Verificar la distribución de teclado y mostrar la contraseña antes de enviarla |
-| Un usuario no recibía la GPO (`gpresult` mostraba N/A) | La cuenta estaba en otra OU de la que se suponía | Comprobar la ubicación con `whoami /fqdn`; la GPO sigue a la OU |
-| Un usuario solo veía la unidad `Comun` | Los permisos NTFS apuntaban a grupos con otro nombre (`GG_Ventas` en lugar de `GG_Sales`) | Reaplicar los permisos con los grupos reales y crear la carpeta `Sales` |
-| Mensaje de Escritorio remoto al iniciar sesión en el cliente | La sesión mejorada de Hyper-V exige permiso de Escritorio remoto | Desactivar la sesión mejorada o sumar el grupo a `Remote Desktop Users` |
-
-## Resultados y aprendizajes
-
-El laboratorio quedó funcionando de punta a punta: un dominio con 9 usuarios en 4 OUs, políticas de seguridad aplicadas, recursos compartidos con permisos por grupo y un cliente validado.
-
-**Lo aprendido**
-
-- Las GPO siguen a la OU de la cuenta, y los permisos de carpetas siguen a los grupos de seguridad. Confundir ambos fue la causa de dos de los problemas.
-- En un servidor de archivos, conviene abrir el recurso compartido y controlar el acceso con permisos NTFS en un solo lugar.
-- Los mensajes de error pueden apuntar a otra causa: «no encuentra los términos de licencia» era un problema de memoria, y «no estoy en red» era una edición de Windows sin soporte de dominio.
-- Automatizar con PowerShell evita errores de carga manual, y un script que se puede correr dos veces sin duplicar datos es más seguro.
-
-**Limitaciones:** el laboratorio usa versiones de evaluación de Windows, una empresa ficticia, contraseñas de prueba y un único controlador de dominio.
-
-## Próximos pasos
-
-- Rendir la certificación AZ-900 (Fundamentos de Azure).
-- Estudiar Microsoft Entra ID y cómo se conecta un dominio local con Azure.
-- Sumar un segundo controlador de dominio y el servicio DHCP.
-- Probar copias de seguridad y restauración del servidor de archivos.
-- Generar reportes con PowerShell de cuentas bloqueadas e inactivas.
-
-## Archivos del repositorio
-
-| Archivo | Descripción |
-| --- | --- |
-| `README.md` | Este documento |
-| `Alta-Usuarios.ps1` | Script de PowerShell para crear usuarios en masa en Active Directory |
-| `usuarios.csv` | Datos de prueba ficticios usados en el alta de los 5 usuarios |
-| `OU.png` | Estructura de OUs en Usuarios y equipos de Active Directory |
-| `02-gpos.png` | Consola de Administración de directivas de grupo con las GPO vinculadas |
-| `03-powershell-csv.png` | Ejecución del script de alta masiva, con `Creados: 5` |
-| `04-validacion-cliente.png` | Validación desde Windows 10 Pro: `gpresult`, `nslookup` y unidades de red |
