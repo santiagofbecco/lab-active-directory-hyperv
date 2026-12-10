@@ -66,7 +66,7 @@ La OU raíz `Admiral Tech` contiene la OU `Users`, y dentro de ella hay una OU p
 | Tecnología | IT | GG_IT | ldiaz, cramirez |
 | Ventas | Sales | GG_Sales | alopez, lfernandez, dsuarez |
 
-![Estructura de unidades organizativas](OU.png)
+![Estructura de unidades organizativas](/img/OU.png)
 
 ### Políticas de grupo (GPO)
 
@@ -79,7 +79,7 @@ Se configuró una política a nivel de dominio y tres GPO vinculadas a OUs. La p
 | Bloqueo por inactividad | Equipos del dominio | Bloquea la sesión tras 600 segundos (10 minutos) sin actividad |
 | Users-Network-Drives | OU Users | Asigna unidades de red según el grupo de seguridad del usuario; `Comun` para todos |
 
-![Consola de Administración de directivas de grupo](gpos.png)
+![Consola de Administración de directivas de grupo](/img/gpos.png)
 
 ### Servidor de archivos y permisos
 
@@ -108,7 +108,7 @@ Desde `CLI-01`, unido al dominio, se comprobó que la red y las políticas funci
 
 ## Automatización con PowerShell
 
-El script [`Alta-Usuarios.ps1`](Alta-Usuarios.ps1) lee un archivo CSV, crea cada cuenta en la OU de su departamento y la suma al grupo `GG_<departamento>`. Creó 5 usuarios en una sola ejecución.
+El script [`Alta-Usuarios.ps1`](/scripts/Alta-Usuarios.ps1) lee un archivo CSV, crea cada cuenta en la OU de su departamento y la suma al grupo `GG_<departamento>`. Creó 5 usuarios en una sola ejecución.
 
 El CSV de entrada tiene cuatro columnas y datos ficticios:
 
